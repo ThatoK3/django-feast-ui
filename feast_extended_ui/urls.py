@@ -1,0 +1,8 @@
+from django.urls import path
+from . import views
+
+app_name = 'feast_extended_ui'
+
+urlpatterns = [
+    path('', views.index, name='index'),
+]

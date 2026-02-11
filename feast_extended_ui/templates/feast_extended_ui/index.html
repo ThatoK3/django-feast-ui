@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feast Feature Store Explorer</title>
+    
+    <!-- BPMN.js -->
+    <script src="https://unpkg.com/bpmn-js@14.0.0/dist/bpmn-modeler.development.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/bpmn-js@14.0.0/dist/assets/bpmn-js.css" />
+    <link rel="stylesheet" href="https://unpkg.com/bpmn-js@14.0.0/dist/assets/diagram-js.css" />
+    <link rel="stylesheet" href="https://unpkg.com/bpmn-js@14.0.0/dist/assets/bpmn-font/css/bpmn-embedded.css" />
+    
+    <!-- App Styles -->
+    <link rel="stylesheet" href="{% static 'feast_extended_ui/css/variables.css' %}" />
+    <link rel="stylesheet" href="{% static 'feast_extended_ui/css/layout.css' %}" />
+    <link rel="stylesheet" href="{% static 'feast_extended_ui/css/components.css' %}" />
+    <link rel="stylesheet" href="{% static 'feast_extended_ui/css/editor.css' %}" />
+    <link rel="stylesheet" href="{% static 'feast_extended_ui/css/canvas.css' %}" />
+</head>
+<body>
+    <div class="app-container">
+        <!-- Search Sidebar -->
+        <aside class="search-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">🍖</div>
+                    <div class="logo-text">
+                        <h1>Feast Explorer</h1>
+                        <span>Feature Store UI</span>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search entities, features, sources..." autocomplete="off">
+                </div>
+            </div>
+            
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">All</button>
+                <button class="filter-tab" data-filter="entity">Entities</button>
+                <button class="filter-tab" data-filter="feature_view">Views</button>
+                <button class="filter-tab" data-filter="feature">Features</button>
+                <button class="filter-tab" data-filter="service">Services</button>
+                <button class="filter-tab" data-filter="source">Sources</button>
+            </div>
+                        
+            <div class="section-header">Results (<span id="resultCount">0</span>)</div>
+            <div class="results-container" id="resultsContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <p>Type to search your feature store</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="toolbar-title">Feature Store Topology</div>
+                    <span class="toolbar-subtitle">Visualize data flow from sources to serving</span>
+                </div>
+                <div class="toolbar-actions">
+                    <button class="btn" id="resetBtn">Reset View</button>
+                    <button class="btn" id="animBtn">Animate Flow</button>
+                    <button class="btn btn-primary" id="fullscreenBtn">Fullscreen</button>
+                </div>
+            </div>
+            
+            <div class="content-split">
+                <!-- DSL Editor Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Feast DSL Editor</span>
+                        <span class="panel-badge" id="dslStatus">Live</span>
+                    </div>
+                    <div class="editor-container">
+                        <div class="line-numbers" id="lineNumbers"></div>
+                        <div class="editor-wrapper">
+                            <textarea class="dsl-editor" id="dslInput" spellcheck="false" placeholder="# Define your Feast topology here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Visualization Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Topology Visualization</span>
+                        <div class="panel-legend">
+                            <span><span class="legend-dot orange"></span> Click</span>
+                            <span><span class="legend-dot blue"></span> Hover for docs</span>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper" id="canvasWrapper">
+                        <div class="canvas-overlay">
+                            <button class="canvas-btn" id="zoomInBtn">+</button>
+                            <button class="canvas-btn" id="zoomOutBtn">-</button>
+                            <button class="canvas-btn" id="fitBtn">Fit</button>
+                        </div>
+                        <div id="canvas"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-bar">
+                <span id="statusMsg">Ready - Search or edit DSL to explore</span>
+                <span id="componentStats">0 entities, 0 views, 0 features</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="feast-tooltip" id="tooltip">
+        <div class="tooltip-header">
+            <div>
+                <div class="tooltip-type" id="tooltipType">FEATURE VIEW</div>
+                <div class="tooltip-title" id="tooltipTitle">user_stats</div>
+            </div>
+        </div>
+        <div id="tooltipContent"></div>
+    </div>
+
+    <!-- Detail Panel -->
+    <aside class="detail-panel" id="detailPanel" aria-hidden="true">
+        <button class="detail-close" id="detailCloseBtn" aria-label="Close panel">✕</button>
+        <div class="detail-header" id="detailHeader">
+            <div class="tooltip-type" id="detailType">FEATURE VIEW</div>
+            <div class="tooltip-title" id="detailTitle" style="margin-top: 8px; font-size: 20px;">user_stats</div>
+        </div>
+        <div class="detail-content" id="detailContent"></div>
+    </aside>
+
+    <!-- Fullscreen Modal -->
+    <div class="fullscreen-modal" id="fullscreenModal">
+        <div class="fullscreen-header">
+            <h2>Feature Store Topology</h2>
+            <button class="btn btn-primary danger" id="closeFullscreenBtn">Close</button>
+        </div>
+        <div class="fullscreen-canvas">
+            <div class="fullscreen-controls">
+                <button class="canvas-btn" id="fsZoomIn">+</button>
+                <button class="canvas-btn" id="fsZoomOut">-</button>
+                <button class="canvas-btn" id="fsFit">Fit</button>
+            </div>
+            <div id="fullscreenCanvas"></div>
+        </div>
+    </div>
+
+    <!-- Scripts - Load in dependency order -->
+    <script src="{% static 'feast_extended_ui/js/config.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/state.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/utils.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/dom-cache.js' %}"></script>
+    
+    <!-- Core Logic -->
+    <script src="{% static 'feast_extended_ui/js/layout-engine.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/edge-router.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/parser.js' %}"></script>
+    
+    <!-- UI Components -->
+    <script src="{% static 'feast_extended_ui/js/editor.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/search.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/view.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/panel.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/fullscreen.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/tooltip.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/stats.js' %}"></script>
+    
+    <!-- Event Binding & Init -->
+    <script src="{% static 'feast_extended_ui/js/events.js' %}"></script>
+    <script src="{% static 'feast_extended_ui/js/app.js' %}"></script>
+</body>
+</html>

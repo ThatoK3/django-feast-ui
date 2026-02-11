@@ -1,0 +1,100 @@
+:root {
+    /* Background Colors */
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    
+    /* Accent Colors */
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    --accent-success: #10b981;
+    --accent-warning: #f59e0b;
+    --accent-danger: #ef4444;
+    
+    /* Feast Brand Colors */
+    --feast-orange: #f97316;
+    --feast-blue: #3b82f6;
+    --feast-purple: #8b5cf6;
+    --feast-green: #10b981;
+    --feast-red: #ef4444;
+    --feast-pink: #ec4899;
+    
+    /* Text Colors */
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    /* Borders */
+    --border-color: rgba(148, 163, 184, 0.2);
+    --border-light: rgba(148, 163, 184, 0.1);
+    
+    /* Editor */
+    --editor-line-height: 20px;
+    --editor-font-size: 13px;
+    --editor-bg: #0b1120;
+    
+    /* Canvas */
+    --edge-color: #60a5fa;
+    --canvas-bg: #f8fafc;
+    
+    /* Layout */
+    --sidebar-width: 350px;
+    --toolbar-height: 60px;
+    --status-height: 32px;
+    --panel-header-height: 45px;
+    
+    /* Transitions */
+    --transition-fast: 0.2s;
+    --transition-normal: 0.3s;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+    
+    /* Z-Index Scale */
+    --z-canvas-controls: 10;
+    --z-sidebar: 100;
+    --z-panel: 1000;
+    --z-tooltip: 10000;
+    --z-modal: 9999;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #1e1b4b 100%);
+    min-height: 100vh;
+    color: var(--text-primary);
+    overflow: hidden;
+    line-height: 1.5;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+.type-source { 
+    background: rgba(59, 130, 246, 0.2); 
+    color: #60a5fa; 
+}

@@ -1,0 +1,89 @@
+/* Canvas Wrapper */
+.canvas-wrapper {
+    flex: 1;
+    position: relative;
+    background: var(--canvas-bg);
+    overflow: hidden;
+}
+
+#canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Canvas Overlay Controls */
+.canvas-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: var(--z-canvas-controls);
+}
+
+.canvas-btn {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    backdrop-filter: blur(10px);
+    transition: all var(--transition-fast);
+    min-width: 32px;
+    font-weight: 500;
+}
+
+.canvas-btn:hover {
+    background: rgba(30, 41, 59, 0.95);
+    transform: translateY(-1px);
+    border-color: var(--feast-orange);
+}
+
+/* Animation for flow */
+@keyframes flowAnimation {
+    0% { stroke-dashoffset: 24; }
+    100% { stroke-dashoffset: 0; }
+}
+
+.flow-animated path {
+    stroke-dasharray: 8, 4;
+    animation: flowAnimation 1s linear infinite;
+    stroke: var(--edge-color) !important;
+    stroke-width: 3px !important;
+}
+
+/* Hide BPMN.io branding */
+.bjs-powered-by {
+    display: none !important;
+}
+
+/* Custom node styling overrides */
+.djs-visual rect,
+.djs-visual circle {
+    stroke-width: 2px !important;
+}
+
+.djs-visual text {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+/* Selection styling */
+.djs-element.selected .djs-outline {
+    stroke: var(--feast-orange) !important;
+    stroke-width: 2px !important;
+}
+
+/* Hover effects */
+.djs-element:hover .djs-outline {
+    stroke: var(--feast-orange) !important;
+    stroke-width: 1px !important;
+    stroke-dasharray: 4, 2;
+}
+
+.djs-palette {
+    display: none;
+}
